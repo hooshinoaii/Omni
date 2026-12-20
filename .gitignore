@@ -1,0 +1,15 @@
+# Промежуточные файлы сборки Android (появляются после setup.sh, build.sh и Gradle)
+.gradle/
+build/
+local.properties
+*.iml
+omni-debug.apk
+
+# Ключ подписи Android лежит вне проекта и в репозиторий не попадает никогда
+*.jks
+*.keystore
+signing.properties
+
+# Кэш Python
+__pycache__/
+*.pyc
