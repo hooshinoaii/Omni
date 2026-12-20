@@ -1,0 +1,17 @@
+321734ce9ef75a09eedaa620dcfd5090  host.js
+8c5a1c5317e65dd0c0a0965ce4905f6f  install.sh
+685528ca9566e821a2bf3cfbf0e3eca4  omni.html
+62045444ba92edcb7b37a26d2abd7f12  omni.py
+922b942b2f98f055c1db978691631a94  omni.svg
+8d675d8ecfbaf83b0013e836e6e71498  opencode_agent/README.md
+b81bb619b7759b4dc7f296cf6c7220ab  opencode_agent/__init__.py
+cd9294e61598b4d00a000d1bf639d675  opencode_agent/api.py
+34c2209471d256ccbab3110e34f5eac5  opencode_agent/chat.py
+81d4ce2e5efa91023b4016f827625391  opencode_agent/client.py
+b614d64c041e29d15c43a84b4107617d  opencode_agent/models.py
+944abd216d6d7e81095672678b0b6ab8  opencode_agent/permissions.py
+873e6a8de241b378b8d4990cdad333cd  opencode_agent/providers.py
+10fef0197c4e528dd592db0de6f48f4c  opencode_agent/queue.py
+600c2dfc1a21b2b81e069957fa3f0887  opencode_agent/supervisor.py
+ccee8ecfc81907c47ccce71b0e11ea8c  uninstall.sh
+dd478b5d0891cdf40cb161676d0a4d4d  Запустить.sh
