@@ -1,0 +1,5 @@
+// Версии плагинов. android/build.gradle — сам модуль приложения.
+plugins {
+    // Android Gradle Plugin — сборка APK. Версии Gradle и JDK, которые ему нужны: developer.android.com/build/releases/gradle-plugin
+    id 'com.android.application' version '9.5.3' apply false
+}

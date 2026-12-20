@@ -1,0 +1,497 @@
+diff --git a/app/css/app.css b/app/css/app.css
+index 1c6c9f1..d929533 100644
+--- a/app/css/app.css
++++ b/app/css/app.css
+@@ -1036,7 +1036,7 @@ code.inline-prompt { display: block; white-space: pre-wrap; }
+ @media (max-width: 1180px) {
+   .proj-side { width: 236px; }
+ }
+-@media (max-width: 860px) {
++@media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
+   .app { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
+   .sidebar {
+     position: fixed; left: 0; top: 0; bottom: 0; width: min(86vw, 320px);
+@@ -1115,7 +1115,7 @@ html[data-fs="l"] { --fs: 17px; }
+ .tool-step.run-inline { margin: 0 0 .75em; }
+ .agent-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+ .atts .att { cursor: zoom-in; }
+-@media (max-width: 860px) {
++@media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
+   .msg-list-inner > .tool-step,
+   .msg-list-inner > .ask-card,
+   .msg-list-inner > .tool-confirm { margin-left: 0; max-width: 100%; }
+@@ -1272,3 +1272,100 @@ html[data-fs="l"] { --fs: 17px; }
+ html.theming, html.theming *, html.theming *::before, html.theming *::after {
+   transition: background-color .25s ease, color .2s ease, border-color .25s ease, fill .2s ease, stroke .2s ease, box-shadow .25s ease !important;
+ }
++
++/* ============================================================
++   Телефон: палец вместо мыши, узкий экран, приложение-обёртка
++   (Android — папка android/, iPhone — «на экран “Домой»»).
++   ============================================================ */
++
++/* Прокручиваются только свои области (сообщения, панель, окно) — без «потянуть для обновления»
++   и без резиновой ленты всей страницы, когда область доскроллена до края */
++html, body { overscroll-behavior: none; }
++.msg-list, .sidebar-scroll, .view.scrollable, .modal-body, .proj-tree, .run-out, .tour-body, .welcome, .editor-wrap, .preview-wrap,
++.reasoning-body, .tool-step-body pre, .codeblock pre, .msg-content .table-wrap, .dock { overscroll-behavior: contain; }
++
++/* Нажатие срабатывает сразу — без паузы на «двойное нажатие» */
++button, a, select, summary, label, [role="button"] { touch-action: manipulation; }
++
++/* ---------- Экран под палец, без мыши (телефон, планшет) ---------- */
++@media (hover: none) and (pointer: coarse) {
++  /* полосы прокрутки — системные, свои (под мышь) не нужны */
++  * { scrollbar-width: none; }
++  *::-webkit-scrollbar { display: none; }
++  /* нажатие видно сразу: подсветка «палец на кнопке» */
++  .btn:active, .icon-btn:active, .chip:active, .preset:active, .chat-item:active, .tree-item:active { filter: brightness(1.22); }
++  /* Safari на iPhone и iPad приближает страницу, если в поле текст мельче 16px */
++  .input, .select, textarea.input, .sidebar-search .input, .qkey-row .input, .proj-main textarea.input { font-size: 16px !important; }
++}
++@supports (-webkit-touch-callout: none) {
++  /* только iOS: то же правило для редактора кода */
++  .editor, .editor-gutter { font-size: 16px; }
++}
++/* подсказки про клавиши мыши и клавиатуры — только там, где они есть */
++@media (hover: none) and (pointer: coarse) { .hide-touch { display: none !important; } }
++
++/* ---------- Узкий экран: кнопки под палец (не меньше 40px), шапка без лишнего ---------- */
++@media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
++  .corner.settings { display: none !important; }                 /* «Настройки» уже есть в доке — в шапке повтор не нужен */
++  .topbar .corner.help { order: 0; }                             /* «?» — в первом ряду рядом с заголовком, а не один в третьем */
++  /* заголовок занимает место, которое осталось после кнопок, и обрезается многоточием — кнопки не переносятся */
++  .topbar-title { flex: 1 1 auto; min-width: 0; margin-right: 0; }
++  .topbar-title .t { flex: 1 1 auto; min-width: 0; max-width: none; display: block; }
++  .topbar-spacer { display: none; }
++  .icon-btn.sm { width: 40px; height: 40px; border-radius: 10px; }
++  .chat-item + .item-more { width: 36px; height: 36px; top: 7px; right: 3px; }
++  .chat-item-title { padding-right: 30px; }
++  .msg-actions .icon-btn { width: 38px; height: 38px; }
++  .btn.sm { min-height: 40px; padding: 7px 12px; }
++  .chip { min-height: 40px; }
++  .menu { min-width: min(250px, calc(100vw - 24px)); }
++  .menu-item { padding: 12px 10px; min-height: 46px; }
++  .codebtn { min-height: 36px; padding: 6px 8px; white-space: nowrap; }
++  /* панель у блока кода: на узком экране кнопки («Выполнить», «В проект», «Копировать») не лезут в один ряд
++     с названием языка — переносятся на следующую строку целиком, а не по букве */
++  .codeblock-bar { flex-wrap: wrap; row-gap: 4px; }
++  .codeblock-lang { flex: 1 0 auto; min-width: 4.5em; white-space: nowrap; }
++  .codeblock-actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
++  .check { min-height: 40px; }
++  .att button { width: 30px; height: 30px; top: 4px; right: 4px; }
++  .toast .x { width: 32px; height: 32px; }
++  .tree-item { min-height: 40px; padding: 7px 8px; }
++  .color-pick button { width: 38px; height: 38px; }
++  .emoji-pick button { width: 44px; height: 44px; }
++  /* док: вкладки повыше (под палец), в ряду четыре вкладки и «+» */
++  .dock .tab { padding: 12px 10px; }
++  .dock .dock-new { min-height: 38px; }
++  /* уведомления — сверху: снизу поле ввода и клавиатура */
++  .toasts { top: calc(10px + env(safe-area-inset-top)); bottom: auto; right: 8px; left: 8px; max-width: none; }
++  .toast { animation: slideDown .25s var(--ease); }
++  .view.scrollable { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
++  /* настройки: подпись и поле — в два ряда (в один на телефоне они сжимаются до нечитаемого) */
++  .stat-row { flex-wrap: wrap; row-gap: 8px; }
++  .stat-row > .grow { flex: 1 1 100%; min-width: 0; }
++  .stat-row > .select, .stat-row > .input { flex: 1 1 100%; max-width: none; }
++  .stat-row > .grow input[type="range"] { width: calc(100% - 96px) !important; vertical-align: middle; }
++}
++@keyframes slideDown { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
++
++/* ---------- Телефон (до 520px по ширине) ---------- */
++@media (max-width: 520px) {
++  /* четыре вкладки делят свободную ширину поровну — все видны без прокрутки дока.
++     Шрифт чуть уменьшается на самых узких экранах (320px), иначе «Настройки» не помещается */
++  .dock .tab { flex: 1 1 0; min-width: 0; padding: 12px 3px; text-align: center; font-size: clamp(11px, 3.5vw, 12.5px); }
++}
++/* ---------- Телефон и небольшая панель (до 640px) ---------- */
++@media (max-width: 640px) {
++  /* карточка проекта в списке: название и кнопки в два ряда, а не вплотную друг к другу */
++  .proj-list-item { flex-wrap: wrap; padding: 14px; row-gap: 10px; }
++  .proj-list-item .grow { flex: 1 1 calc(100% - 64px); }
++  .proj-list-item .btn.primary { flex: 1 1 auto; }
++}
++/* ---------- Телефон (до 560px): подсказка инструкции — карточка снизу, во всю ширину ---------- */
++@media (max-width: 560px) {
++  .tour-tip { bottom: calc(8px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 96px); }
++}
++/* ---------- Окно агента на телефоне: цвет и температура — под полем, в ряд им тесно ---------- */
++@media (max-width: 520px) {
++  .modal .row.stack-sm { flex-direction: column; align-items: stretch; }
++  .modal .field-inline { width: 100% !important; }
++}
+diff --git a/app/index.html b/app/index.html
+index 0ceb5ed..931ab77 100644
+--- a/app/index.html
++++ b/app/index.html
+@@ -2,9 +2,18 @@
+ <html lang="ru" data-theme="dark">
+ <head>
+   <meta charset="utf-8">
+-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
++  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+   <title>Омни — универсальный AI-клиент</title>
+   <meta name="description" content="Универсальный AI-клиент: чат, агенты, генерация картинок, проекты и запуск кода. Всё хранится локально у вас.">
++  <!-- Телефон: цвет полосы адреса (и полос экрана в приложении) меняется вместе с темой — см. O.applyTheme в js/00-core.js -->
++  <meta name="theme-color" content="#161616">
++  <!-- iPhone: «На экран “Домой»» открывает Омни как приложение. Значок и манифест лежат рядом (pwa-site/), при открытии с диска они просто не нужны -->
++  <meta name="mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
++  <meta name="apple-mobile-web-app-title" content="Омни">
++  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
++  <link rel="manifest" href="manifest.webmanifest">
+   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='%23232323' stroke='%233d3d3d' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%233d8bfd' stroke-width='6'/%3E%3Ccircle cx='47' cy='17' r='6' fill='%239fd0ff'/%3E%3C/svg%3E">
+   <link rel="stylesheet" href="css/app.css">
+   <script>
+diff --git a/app/js/00-core.js b/app/js/00-core.js
+index 550e3f7..6957756 100644
+--- a/app/js/00-core.js
++++ b/app/js/00-core.js
+@@ -183,7 +183,16 @@
+       clearTimeout(themingT);
+       themingT = setTimeout(function () { root.classList.remove('theming'); }, 340);
+     }
++    syncChrome(dark);
+   };
++  /* Цвет «рамки» вокруг страницы: полоса адреса в браузере на телефоне и полосы состояния и навигации
++     в приложении-обёртке (Android) должны совпадать с фоном программы */
++  function syncChrome(dark) {
++    var bg = dark ? '#161616' : '#e9e9e9';
++    var meta = O.$('meta[name="theme-color"]');
++    if (meta && meta.content !== bg) meta.content = bg;
++    if (window.OmniNative && OmniNative.setTheme) { try { OmniNative.setTheme(dark, bg); } catch (e) { /* пусто */ } }
++  }
+   if (window.matchMedia) {
+     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { O.applyTheme(); }); } catch (e) { /* пусто */ }
+   }
+@@ -274,7 +283,7 @@
+     var layer = O.$('#layer');
+     layer.append(back);
+     m = {
+-      el: box, body: box.querySelector('.modal-body'), foot: foot, closed: false,
++      el: box, body: box.querySelector('.modal-body'), foot: foot, closed: false, dismiss: opts.dismiss !== false,
+       close: function (reason) {
+         if (m.closed) return;
+         m.closed = true;
+@@ -293,6 +302,25 @@
+     return m;
+   };
+ 
++  /* ---------- Кнопка «назад» в приложении-обёртке (Android) ----------
++     Обёртка вызывает O.closeTopOverlay(): закрыть то, что открыто поверх экрана, — окно, меню,
++     инструкцию, боковую панель; если открыто ничто, вернуться в чат. Ответ true = «назад» обработано. */
++  O.overlayOpen = function () {
++    return modals.length > 0 || O.$$('.menu').length > 0 || !!(O.Tour && O.Tour.active) ||
++      !!O.$('#app.sb-open') || (O.state.view !== 'chat' && !(O.state.view === 'projects' && !O.state.projectId));
++  };
++  O.closeTopOverlay = function () {
++    if (O.$$('.menu').length) { O.closeMenu(); return true; }
++    var top = modals[modals.length - 1];
++    if (top) { if (top.dismiss) top.close('back'); return true; }     // окно, которое нельзя закрыть мимо кнопок, остаётся
++    if (O.Tour && O.Tour.active && O.Tour.finish) { O.Tour.finish(); return true; }
++    var app = O.$('#app');
++    if (app && app.classList.contains('sb-open')) { if (O.App) O.App.closeSidebar(); else app.classList.remove('sb-open'); return true; }
++    if (O.state.view === 'projects' && O.state.projectId) { O.state.projectId = null; O.App.render(); return true; }   // из проекта — к списку
++    if (O.state.view !== 'chat' && O.App) { O.App.go('chat'); return true; }                                         // из раздела — в чаты
++    return false;
++  };
++
+   O.confirm = function (opts) {
+     return new Promise(function (resolve) {
+       var m = O.modal({
+@@ -349,10 +377,34 @@
+     }
+     return new Blob(parts, { type: m[1] || 'application/octet-stream' });
+   };
++  /* В приложении-обёртке (Android) скачивание через <a download> молча ничего не делает —
++     файл отдаём самой программе: она положит его в «Загрузки/Омни» (окно OmniNative добавляет обёртка, android/).
++     Большой файл (видео, архив) передаётся кусками: одну огромную строку через мост к программе не провести. */
++  function nativeSave(blob, filename) {
++    var N = window.OmniNative, CHUNK = 4 * 1024 * 1024;
++    var fail = function () { O.toast('Не удалось сохранить файл «' + filename + '»', 'err'); };
++    var part = function (pos) {                       // кусок файла как data:…;base64
++      return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result)); }; r.onerror = rej; r.readAsDataURL(blob.slice(pos, pos + CHUNK)); });
++    };
++    var job;
++    if (!N.saveChunk || blob.size <= CHUNK) {
++      job = part(0).then(function (d) { return N.saveFile(d, filename); });
++    } else {
++      var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), pos = 0;
++      job = Promise.resolve(N.saveBegin(id, filename, blob.type || '')).then(function step(ok) {
++        if (!ok) return false;
++        if (pos >= blob.size) return N.saveEnd(id);
++        return part(pos).then(function (d) { pos += CHUNK; return N.saveChunk(id, d); }).then(step);
++      });
++    }
++    job.then(function (ok) { if (!ok) fail(); }, fail);
++  }
+   O.download = function (data, filename, mime) {
+     var blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'application/octet-stream' });
++    filename = filename || 'file';
++    if (O.cap.native) return nativeSave(blob, filename);
+     var url = URL.createObjectURL(blob);
+-    var a = O.h('a', { href: url, download: filename || 'file' });
++    var a = O.h('a', { href: url, download: filename });
+     document.body.append(a);
+     a.click();
+     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+@@ -523,8 +575,12 @@
+ 
+   /* ---------- Совместимость: удаление узлов, EmptyIterable ---------- */
+   O.cap = {
+-    fsAccess: typeof window.showDirectoryPicker === 'function',
++    /* Папки на диске — через showDirectoryPicker. В приложении Android эта функция есть, но всегда отвечает «отменено»,
++       не показав выбора папки, — поэтому там считаем её отсутствующей: кнопки «Открыть папку» не показываем. */
++    fsAccess: typeof window.showDirectoryPicker === 'function' && !window.OmniNative,
+     host: !!window.OmniHost,                  // отдельная программа для компьютера: в неё встроен мост к диску (desktop/host.js)
++    native: !!window.OmniNative,              // приложение на телефоне (android/): умеет сохранять файлы и подстраивать полосы экрана
++    touch: !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches),   // экран под палец, а не под мышь
+     decompress: typeof window.DecompressionStream === 'function',
+     idb: 'indexedDB' in window,
+     worker: typeof Worker !== 'undefined',
+diff --git a/app/js/80-views.js b/app/js/80-views.js
+index db8477b..33d25f4 100644
+--- a/app/js/80-views.js
++++ b/app/js/80-views.js
+@@ -92,11 +92,11 @@
+   V.titleEl = function (text, icon) {
+     return h('div', { class: 'topbar-title' }, icon ? h('span', { class: 'tb-ico', html: O.icon(icon, 19) }) : null, h('span', { class: 't' }, text));
+   };
+-  /* Кнопки в правом краю шапки: инструкция и настройки */
++  /* Кнопки в правом краю шапки: инструкция и настройки (на телефоне «настройки» скрыта — это вкладка дока) */
+   V.cornerBtns = function () {
+     return [
+-      O.iconBtn('help', 'Инструкция: как пользоваться', function () { O.Tour.start(); }, 'box corner'),
+-      O.iconBtn('sliders', 'Настройки', function () { O.App.go('settings'); }, 'box corner')
++      O.iconBtn('help', 'Инструкция: как пользоваться', function () { O.Tour.start(); }, 'box corner help'),
++      O.iconBtn('sliders', 'Настройки', function () { O.App.go('settings'); }, 'box corner settings')
+     ];
+   };
+ 
+@@ -259,15 +259,15 @@
+     drawEmoji(); drawColor(); drawModels(); drawTools();
+ 
+     var body = h('div', {},
+-      h('div', { class: 'row tight', style: { alignItems: 'flex-start' } },
++      h('div', { class: 'row tight stack-sm', style: { alignItems: 'flex-start' } },
+         h('div', { class: 'grow' }, h('div', { class: 'field' }, h('label', null, 'Имя агента'), nameIn)),
+-        h('div', { style: { width: '84px', flex: 'none' } }, h('div', { class: 'field' }, h('label', null, 'Цвет'), colorBox))),
++        h('div', { class: 'field-inline', style: { width: '84px', flex: 'none' } }, h('div', { class: 'field' }, h('label', null, 'Цвет'), colorBox))),
+       h('div', { class: 'field' }, h('label', null, 'Аватар'), emojiBox),
+       h('div', { class: 'field' }, h('label', null, 'Описание'), descIn),
+       h('div', { class: 'field' }, h('label', null, 'Инструкции для нейросети (системный промпт)'), sysIn),
+-      h('div', { class: 'row tight', style: { alignItems: 'flex-start' } },
++      h('div', { class: 'row tight stack-sm', style: { alignItems: 'flex-start' } },
+         h('div', { class: 'field grow' }, h('label', null, 'Модель'), modelSel),
+-        h('div', { class: 'field', style: { width: '190px' } }, h('label', null, 'Температура'), tempSel)),
++        h('div', { class: 'field-inline', style: { width: '190px' } }, h('label', null, 'Температура'), tempSel)),
+       h('div', { class: 'field' }, h('label', null, 'Инструменты'), h('div', { class: 'hint mb8' }, 'Файлы проекта доступны, когда к чату подключён проект. Команды на компьютере — когда запущен мост.'), toolBox));
+ 
+     var off = O.bus.on('agents', function () { if (!m.closed) drawModels(); });
+diff --git a/app/js/85-project-ui.js b/app/js/85-project-ui.js
+index 9c8d6fd..685729f 100644
+--- a/app/js/85-project-ui.js
++++ b/app/js/85-project-ui.js
+@@ -69,7 +69,10 @@
+     }
+     var col = h('div', { class: 'col' });
+     list.forEach(function (p) { col.append(projectCard(p)); });
+-    wrap.append(h('p', { class: 'muted small', style: { margin: '0 0 12px' } }, O.cap.host ? 'Проект «папка на диске» работает с настоящими файлами на диске компьютера — их видно и в обычном файловом менеджере. Проект без папки хранится внутри программы.' : 'Проект в браузере хранится внутри программы. Проект «папка на диске» работает с настоящими файлами — он доступен только в Chrome, Edge и других браузерах на Chromium.'), col,
++    wrap.append(h('p', { class: 'muted small', style: { margin: '0 0 12px' } },
++      O.cap.native ? 'Проекты хранятся внутри приложения на этом устройстве. Забрать файлы к себе — кнопкой ZIP у проекта.'
++        : O.cap.host ? 'Проект «папка на диске» работает с настоящими файлами на диске компьютера — их видно и в обычном файловом менеджере. Проект без папки хранится внутри программы.'
++        : 'Проект в браузере хранится внутри программы. Проект «папка на диске» работает с настоящими файлами — он доступен только в Chrome, Edge и других браузерах на Chromium.'), col,
+       h('div', { class: 'row mt16' }, O.btn('Новый проект', 'plus', function () { O.Views.quickProject(null).then(function (np) { if (np) { O.state.projectId = np.id; O.App.render(); } }); }, 'primary'),
+         O.btn('Импорт ZIP', 'upload', function () { importZipFlow(null); }),
+         O.cap.fsAccess ? O.btn('Открыть папку с диска', 'monitor', function () { openDisk(); }) : null));
+@@ -79,7 +82,7 @@
+     return h('div', { class: 'proj-list-item' },
+       h('div', { class: 'pi' }, O.iconEl(p.disk ? 'monitor' : 'db', 21)),
+       h('div', { class: 'grow', style: { minWidth: 0 } }, h('b', null, p.name), h('div', null,
+-        h('span', null, p.disk ? 'Папка на диске' : O.cap.host ? 'Хранится в программе' : 'Хранится в браузере'), ' · ', h('span', null, 'изменён ' + O.fmt.date(p.updatedAt)))),
++        h('span', null, p.disk ? 'Папка на диске' : (O.cap.host || O.cap.native) ? 'Хранится в программе' : 'Хранится в браузере'), ' · ', h('span', null, 'изменён ' + O.fmt.date(p.updatedAt)))),
+       O.btn('Открыть', 'right', function () { O.state.projectId = p.id; O.state.filePath = null; O.App.render(); }, 'primary sm'),
+       O.btn('ZIP', 'download', function () { exportZip(p); }, 'sm'),
+       O.iconBtn('dots', 'Действия', function (e) { projectMenu(e.currentTarget, p, true); }, 'anchor'));
+@@ -293,8 +296,8 @@
+     ui.stage.innerHTML = '';
+     ui.stage.append(h('div', { class: 'empty', style: { margin: 'auto', color: '#9aa1bd' } },
+       h('div', { class: 'empty-icon', style: { background: 'rgba(255,255,255,.08)', color: '#b9c0da' } }, O.iconEl('file', 28)),
+-      h('div', { class: 'empty-title', style: { color: '#e6e8f2' } }, 'Выберите файл слева'),
+-      h('div', { class: 'empty-text', style: { color: '#9aa1bd' } }, 'Или создайте новый кнопкой «+». Ctrl+S — сохранить, Ctrl+Enter — запустить.'),
++      h('div', { class: 'empty-title', style: { color: '#e6e8f2' } }, ui.stage.clientWidth <= 520 ? 'Выберите файл в списке выше' : 'Выберите файл слева'),
++      h('div', { class: 'empty-text', style: { color: '#9aa1bd' } }, 'Или создайте новый кнопкой «+».', h('span', { class: 'hide-touch' }, ' Ctrl+S — сохранить, Ctrl+Enter — запустить.')),
+       h('div', { class: 'row center' }, O.btn('Новый файл', 'plus', function () { newFile(O.Projects.get(O.state.projectId)); }, 'primary sm'))));
+     updateToolbar();
+     markTree();
+@@ -389,6 +392,8 @@
+   function importMenu(anchor, p) {
+     O.menu(anchor, [
+       { label: 'Файлы…', icon: 'file', onClick: function () { O.pickFiles({ multiple: true }).then(function (fs) { if (fs.length) importFilesFlow(p, fs.map(function (f) { return { path: f.name, file: f }; })); }); } },
++      // «Папку целиком» — не в приложении Android: системный выбор файла там папку не выбирает
++      O.cap.native ? null :
+       { label: 'Папку целиком…', icon: 'folder', onClick: function () { O.pickFiles({ multiple: true, directory: true }).then(function (fs) { if (fs.length) importFilesFlow(p, fs.map(function (f) { return { path: f.webkitRelativePath || f.name, file: f }; })); }); } },
+       { label: 'ZIP-архив…', icon: 'archive', onClick: function () { importZipFlow(p); } }
+     ]);
+diff --git a/app/js/87-settings.js b/app/js/87-settings.js
+index a174bb7..49c0ed4 100644
+--- a/app/js/87-settings.js
++++ b/app/js/87-settings.js
+@@ -502,13 +502,21 @@
+     var m = O.modal({
+       title: 'Как открыть на телефоне или в другом браузере',
+       body: h('div', { class: 'small', style: { lineHeight: '1.6' } },
+-        h('p', null, 'Программа — обычная веб-страница без сервера. Данные хранятся в браузере, поэтому в каждом браузере и на каждом устройстве они свои.'),
+-        h('b', null, 'На телефоне'),
++        h('p', null, 'Программа — обычная веб-страница без сервера. Данные хранятся в браузере или в приложении, поэтому на каждом устройстве они свои.'),
++        h('b', null, 'На телефоне Android — приложение'),
++        h('ol', { style: { paddingLeft: '20px' } },
++          h('li', null, 'Передайте на телефон файл ', h('span', { class: 'kbd' }, 'omni.apk'), ' — он в папке проекта ', h('span', { class: 'kbd' }, 'android/'), ' — и откройте его на телефоне.'),
++          h('li', null, 'Если телефон спросит — разрешите установку из этого источника. Дальше Омни открывается с рабочего стола, как обычное приложение.')),
++        h('b', null, 'На iPhone — значок на рабочем столе'),
++        h('ol', { style: { paddingLeft: '20px' } },
++          h('li', null, 'Содержимое папки ', h('span', { class: 'kbd' }, 'pwa-site'), ' выкладывается на любой хостинг по HTTPS (как — написано в README рядом с ней).'),
++          h('li', null, 'Откройте страницу в Safari и нажмите «Поделиться» → «На экран “Домой»». Омни откроется как приложение, без адресной строки.')),
++        h('b', null, 'Без установки — браузер телефона в одной сети с компьютером'),
+         h('ol', { style: { paddingLeft: '20px' } },
+           h('li', null, 'Откройте терминал в папке программы на компьютере и запустите ', h('span', { class: 'kbd' }, 'python3 -m http.server 8000')),
+           h('li', null, 'Узнайте адрес компьютера в сети (например, 192.168.1.10) и откройте на телефоне в браузере ', h('span', { class: 'kbd' }, 'http://192.168.1.10:8000')),
+           h('li', null, 'Телефон и компьютер должны быть в одной Wi-Fi сети.')),
+-        h('p', { class: 'hint' }, 'Так данные телефона будут храниться в самом телефоне. Чтобы перенести данные, используйте резервную копию в разделе «Данные».'),
++        h('p', { class: 'hint' }, 'Во всех случаях данные телефона хранятся в самом телефоне. Чтобы перенести данные, используйте резервную копию в разделе «Данные».'),
+         h('b', null, 'В другом браузере на этом компьютере'),
+         h('p', null, 'Откройте файл ', h('span', { class: 'kbd' }, 'index.html'), ' (или ', h('span', { class: 'kbd' }, 'omni.html'), ') двойным щелчком. '),
+         h('ul', { style: { paddingLeft: '20px' } },
+@@ -524,11 +532,12 @@
+       ['Потоки для кода (Worker)', O.cap.worker ? 'поддерживаются' : 'не поддерживаются'],
+       ['WebAssembly (нужен для Python)', typeof WebAssembly === 'object' ? 'поддерживается' : 'не поддерживается'],
+       ['Распаковка ZIP со сжатием', O.cap.decompress ? 'поддерживается' : 'нет — импортируйте ZIP без сжатия'],
+-      ['Папки на диске', O.cap.fsAccess ? (O.cap.host ? 'поддерживаются — это отдельная программа' : 'поддерживается (Chromium)') : 'не поддерживается в этом браузере — проекты хранятся в программе'],
++      ['Папки на диске', O.cap.fsAccess ? (O.cap.host ? 'поддерживаются — это отдельная программа' : 'поддерживается (Chromium)') : O.cap.native ? 'на телефоне не поддерживаются — проекты хранятся в приложении' : 'не поддерживается в этом браузере — проекты хранятся в программе'],
+       ['Буфер обмена', navigator.clipboard && navigator.clipboard.writeText ? 'поддерживается' : 'запасной способ'],
+       ['Защищённый контекст', window.isSecureContext ? 'да' : 'нет'],
++      O.cap.native && window.OmniNative.version ? ['Приложение-обёртка', 'Android, версия ' + window.OmniNative.version()] : null,
+       ['Браузер', (navigator.userAgent || '').slice(0, 160)]
+-    ];
++    ].filter(Boolean);
+     var m = O.modal({ title: 'Что умеет этот браузер', body: h('dl', { class: 'kv small' }, rows.map(function (r) { return [h('dt', null, r[0]), h('dd', null, r[1])]; })), footer: [O.btn('Понятно', null, function () { m.close(); }, 'primary')] });
+   }
+   function sectionAbout() {
+diff --git a/app/js/90-tour.js b/app/js/90-tour.js
+index 548c78b..e213ac9 100644
+--- a/app/js/90-tour.js
++++ b/app/js/90-tour.js
+@@ -22,6 +22,8 @@
+         if (window.OmniHost) return '<p><b>Омни</b> — программа на вашем компьютере: чаты с нейросетью, агенты, проекты с файлами.</p>' +
+           '<p>Чаты, проекты и ключи хранятся <b>только внутри этой программы на этом компьютере</b>. Отсюда уходят только ваши вопросы — той нейросети, чей ключ вы вставите.</p>' +
+           '<p class="hint">Проект можно подключить к настоящей папке на диске — тогда его файлы видны в обычном файловом менеджере.</p>';
++        if (O.cap.native) return '<p><b>Омни</b> — приложение на этом устройстве: чаты с нейросетью, агенты, проекты с файлами.</p>' +
++          '<p>Чаты, проекты и ключи хранятся <b>только внутри приложения на этом устройстве</b>. Отсюда уходят только ваши вопросы — той нейросети, чей ключ вы вставите.</p>';
+         return '<p><b>Омни</b> — это один файл <code>omni.html</code>, который работает прямо в браузере. Ничего не устанавливается.</p>' +
+           '<p>Чаты, проекты и ключи хранятся <b>только внутри этого браузера на этом компьютере</b>. Отсюда уходят только ваши вопросы — той нейросети, чей ключ вы вставите.</p>' +
+           '<p class="hint">Файл можно просто скопировать коллегам: открывается двойным щелчком.</p>';
+@@ -46,8 +48,13 @@
+     },
+     {
+       view: 'chat', title: 'Поле ввода', sel: function () { return q('.composer-box'); },
+-      text: '<p>Пишите сюда. ' + KBD('Enter') + ' — отправить, ' + KBD('Shift') + ' + ' + KBD('Enter') + ' — новая строка.</p>' +
+-        '<p>Скрепка прикрепляет фото — нейросеть его увидит. Картинку можно просто попросить: <b>«нарисуй…»</b> — Омни сам её сделает.</p>'
++      text: function () {
++        return O.cap.touch
++          ? '<p>Пишите сюда и отправляйте кнопкой со стрелкой справа (или клавишей отправки на клавиатуре).</p>' +
++            '<p>Скрепка прикрепляет фото — нейросеть его увидит. Картинку можно просто попросить: <b>«нарисуй…»</b> — Омни сам её сделает.</p>'
++          : '<p>Пишите сюда. ' + KBD('Enter') + ' — отправить, ' + KBD('Shift') + ' + ' + KBD('Enter') + ' — новая строка.</p>' +
++            '<p>Скрепка прикрепляет фото — нейросеть его увидит. Картинку можно просто попросить: <b>«нарисуй…»</b> — Омни сам её сделает.</p>';
++      }
+     },
+     {
+       view: 'chat', title: 'Агент', sel: function () { return q('.agent-chip'); },
+@@ -59,6 +66,7 @@
+       text: '<p><b>Проект</b> — папка с файлами: страница сайта, код, тексты, картинки.</p>' +
+         '<p>Попросите агента — например, «сделай сайт-визитку» — и файлы появятся здесь. Их можно открыть, поправить и запустить (Python и JavaScript — прямо в браузере).</p>' +
+         '<p>' + (window.OmniHost ? '<b>Настоящая папка:</b> кнопка «Открыть папку» подключает проект к папке на диске — файлы будут видны в файловом менеджере.' :
++          O.cap.native ? '<b>Забрать к себе:</b> кнопка ZIP у проекта — архив сохраняется в папку «Загрузки/Омни». Сам проект живёт внутри приложения.' :
+           '<b>Забрать к себе:</b> кнопка ZIP у проекта. Если на компьютере нельзя работать с папками, проект живёт в хранилище браузера — на диске его файлов нет.') + '</p>'
+     },
+     {
+@@ -68,9 +76,12 @@
+     },
+     {
+       view: 'settings', title: 'Настройки', sel: function () { return q('#view'); },
+-      text: '<p>Здесь:</p><ul><li><b>Провайдеры API</b> — ключи и модели</li><li><b>Модели и параметры</b> — модель по умолчанию, предел шагов агента</li>' +
+-        '<li><b>Данные и выгрузка</b> — резервная копия всего</li></ul>' +
+-        '<p class="hint">Перенос на другой компьютер: «Резервная копия всего», а на новом — открыть её в этом же разделе.</p>'
++      text: function () {
++        return '<p>Здесь:</p><ul><li><b>Провайдеры API</b> — ключи и модели</li><li><b>Модели и параметры</b> — модель по умолчанию, предел шагов агента</li>' +
++          '<li><b>Данные и выгрузка</b> — резервная копия всего</li></ul>' +
++          '<p class="hint">' + (O.cap.touch ? 'Перенос на другой телефон или компьютер: «Резервная копия всего», а на новом устройстве — открыть её в этом же разделе.' :
++            'Перенос на другой компьютер: «Резервная копия всего», а на новом — открыть её в этом же разделе.') + '</p>';
++      }
+     },
+     {
+       view: 'chat', title: 'Готово', final: true,
+@@ -111,6 +122,7 @@
+       window.removeEventListener('resize', onResize);
+       layer.remove();
+       T.active = null;
++      T.finish = null;                 // снова открыть можно (кнопка «?» или «назад» в приложении)
+       O.settings.tourDone = true;
+       O.store.set('settings', O.settings);
+       O.saveSettings();
+@@ -146,13 +158,21 @@
+       try { el = s.sel ? s.sel() : null; } catch (e) { el = null; }
+       if (el && !el.isConnected) el = null;
+       var vw = innerWidth, vh = innerHeight, pad = 10, r = null;
+-      if (el) {
++      var phone = vw < 560;                    // телефон: подсказка — карточка снизу во всю ширину; цель внизу экрана — карточка сверху
++      /* «окно» вокруг цели */
++      function box() {
+         try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* пусто */ }
+         var b = el.getBoundingClientRect();
+         if (b.width > 0 && b.height > 0 && b.bottom > 0 && b.right > 0 && b.top < vh && b.left < vw) {
+-          r = { top: Math.max(0, b.top - pad), left: Math.max(0, b.left - pad), right: Math.min(vw, b.right + pad), bottom: Math.min(vh, b.bottom + pad) };
++          return { top: Math.max(0, b.top - pad), left: Math.max(0, b.left - pad), right: Math.min(vw, b.right + pad), bottom: Math.min(vh, b.bottom + pad) };
+         }
++        return null;
+       }
++      if (el) r = box(false);
++      var up = !!(phone && r && (r.top + r.bottom) / 2 > vh * 0.5);     // цель в нижней половине — карточку наверх
++      tip.style.bottom = up ? 'auto' : '';
++      tip.style.visibility = 'hidden';
++      tip.style.width = (phone ? vw - 16 : Math.min(400, vw - 24)) + 'px';
+       var ring = veil.querySelector('.tour-ring');
+       if (r) {
+         veil.classList.remove('full');
+@@ -169,18 +189,17 @@
+         strip('hole', { top: '0px', left: '0px', width: '0px', height: '0px' });
+         ring.hidden = true;
+       }
+-      // плашка: под «окном», не хватило места — над ним, иначе поверх
+-      tip.style.visibility = 'hidden';
+-      tip.style.width = Math.min(400, vw - 24) + 'px';
++      // плашка: под «окном», не хватило места — над ним, иначе поверх; на телефоне — всегда карточкой снизу
+       var tw = tip.offsetWidth, th = tip.offsetHeight, cx = r ? (r.left + r.right) / 2 : vw / 2, top, left;
+       var side = Math.max(12, Math.min(vh - th - 12, (r ? (r.top + r.bottom) / 2 : vh / 2) - th / 2));
+-      if (!r) { top = Math.max(12, (vh - th) / 2); left = cx - tw / 2; }
++      if (phone) { top = up ? 'calc(12px + env(safe-area-inset-top))' : 'auto'; left = 8; }
++      else if (!r) { top = Math.max(12, (vh - th) / 2); left = cx - tw / 2; }
+       else if (r.bottom + 16 + th <= vh - 12) { top = r.bottom + 16; left = cx - tw / 2; }             // под «окном»
+       else if (r.top - 16 - th >= 12) { top = r.top - 16 - th; left = cx - tw / 2; }                   // над «окном»
+       else if (r.left - 16 - tw >= 12) { top = side; left = r.left - 16 - tw; }                       // слева
+       else if (r.right + 16 + tw <= vw - 12) { top = side; left = r.right + 16; }                     // справа
+       else { top = side; left = cx - tw / 2; }                                                        // иначе поверх
+-      tip.style.left = Math.max(12, Math.min(vw - tw - 12, left)) + 'px';
++      tip.style.left = (phone ? left : Math.max(12, Math.min(vw - tw - 12, left))) + 'px';
+       tip.style.top = top + 'px';
+       tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in');
+       tip.style.visibility = '';
+@@ -203,6 +222,7 @@
+ 
+     O.$('#layer').append(layer);
+     T.active = tip;
++    T.finish = finish;                  // «назад» в приложении-обёртке закрывает инструкцию (O.closeTopOverlay)
+     document.addEventListener('keydown', onKey, true);
+     window.addEventListener('resize', onResize);
+     go(0);

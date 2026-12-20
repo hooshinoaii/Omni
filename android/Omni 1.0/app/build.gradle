@@ -1,0 +1,58 @@
+// Приложение «Омни» для Android: страница omni.html + тонкая обёртка (MainActivity.java).
+// Зависимостей нет — только системные API, поэтому сборке нужны лишь JDK и SDK.
+
+plugins {
+    id 'com.android.application'              // версия — в ../build.gradle
+}
+
+// Версия программы — та же, что в app/js/87-settings.js (VERSION); передаёт android/build.sh: -PomniVersion=1.0.
+// (имена не совпадают с полями ниже: иначе Groovy путает переменную со свойством config)
+def verName = (findProperty('omniVersion') ?: '1.0').toString()
+def digits = (verName.split(/[.]/).toList() + ['0', '0', '0'])
+def verCode = (digits[0] as int) * 10000 + (digits[1] as int) * 100 + (digits[2] as int)
+
+// Ключ подписи — вне папки программы: ~/.local/share/omni-android/signing.properties (создаёт android/build.sh).
+// Без него сборка подписывается отладочным ключом: приложение ставится, но обновить им версию,
+// подписанную настоящим ключом, нельзя.
+def signProps = new Properties()
+def signFile = new File(System.getProperty('user.home'), '.local/share/omni-android/signing.properties')
+if (signFile.isFile()) signFile.withInputStream { signProps.load(it) }
+def hasKey = signProps.getProperty('storeFile') != null
+
+android {
+    namespace 'com.omni.app'                  // идентификатор приложения в системе; поменять до раздачи (данные привязаны к нему)
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.omni.app'
+        minSdk 29                             // Android 10: с него файлы сохраняются в «Загрузки» без запроса разрешения
+        targetSdk 36
+        versionCode verCode
+        versionName verName
+    }
+
+    signingConfigs {
+        omni {
+            if (hasKey) {
+                storeFile file(signProps.getProperty('storeFile'))
+                storePassword signProps.getProperty('storePassword')
+                keyAlias signProps.getProperty('keyAlias')
+                keyPassword signProps.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasKey ? signingConfigs.omni : signingConfigs.debug
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false                // проверки стиля кода — отдельной командой (gradle lint), сборку не замедляют
+    }
+}
+
+dependencies {
+}

@@ -1,0 +1,19 @@
+// Откуда Gradle берёт сам плагин сборки Android и его зависимости.
+// Плагин и всё основное лежит у Google (google()). Часть зависимостей — в открытом хранилище Maven Central;
+// с этой машины central не открывается, поэтому по умолчанию используется его зеркало (Huawei).
+// Свой адрес:  OMNI_MAVEN_CENTRAL=https://repo.maven.apache.org/maven2/  android/build.sh
+pluginManagement {
+    repositories {
+        google()
+        maven { url = uri(System.getenv('OMNI_MAVEN_CENTRAL') ?: 'https://repo.huaweicloud.com/repository/maven/') }
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        maven { url = uri(System.getenv('OMNI_MAVEN_CENTRAL') ?: 'https://repo.huaweicloud.com/repository/maven/') }
+    }
+}
+
+rootProject.name = 'Omni'
+include ':app'

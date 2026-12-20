@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Цвета — из css/app.css: фон тёмной темы и плитка логотипа -->
+    <color name="omni_background">#161616</color>
+    <color name="omni_logo_tile">#232323</color>
+    <color name="omni_accent">#3D8BFD</color>
+    <color name="ic_launcher_background">#232323</color>
+</resources>
