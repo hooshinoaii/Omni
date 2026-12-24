@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Значок «Омни»: кольцо со спутником — тот же знак, что в шапке программы. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#343941"/>
+      <stop offset="1" stop-color="#141619"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a8d2ff"/>
+      <stop offset=".5" stop-color="#3d8bfd"/>
+      <stop offset="1" stop-color="#2b62bf"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#8cc6ff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#8cc6ff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#tile)"/>
+  <g clip-path="url(#clip)">
+    <rect x="16" y="16" width="480" height="240" fill="url(#sheen)"/>
+    <circle cx="404" cy="112" r="132" fill="url(#glow)"/>
+    <circle cx="256" cy="276" r="140" fill="none" stroke="#000000" stroke-opacity=".28" stroke-width="46" transform="translate(0 10)"/>
+  </g>
+  <rect x="16.5" y="16.5" width="479" height="479" rx="111.5" fill="none" stroke="#ffffff" stroke-opacity=".1"/>
+
+  <circle cx="256" cy="272" r="140" fill="none" stroke="url(#ring)" stroke-width="42"/>
+  <circle cx="256" cy="272" r="118" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
+  <circle cx="256" cy="272" r="162" fill="none" stroke="#000000" stroke-opacity=".18" stroke-width="2"/>
+
+  <circle cx="404" cy="112" r="46" fill="#eef6ff"/>
+  <circle cx="392" cy="100" r="16" fill="#ffffff" fill-opacity=".55"/>
+</svg>
