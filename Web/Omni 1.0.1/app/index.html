@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Омни — универсальный AI-клиент</title>
+  <meta name="description" content="Универсальный AI-клиент: чат, агенты, генерация картинок, проекты и запуск кода. Всё хранится локально у вас.">
+  <!-- Телефон: цвет полосы адреса (и полос экрана в приложении) меняется вместе с темой — см. O.applyTheme в js/00-core.js -->
+  <meta name="theme-color" content="#161616">
+  <!-- iPhone: «На экран “Домой»» открывает Омни как приложение. Значок и манифест лежат рядом (pwa-site/), при открытии с диска они просто не нужны -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Омни">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='%23232323' stroke='%233d3d3d' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%233d8bfd' stroke-width='6'/%3E%3Ccircle cx='47' cy='17' r='6' fill='%239fd0ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Регистрируем скрипты, которые не смогли загрузиться (например, файл потерялся при распаковке)
+    window.__omniScriptErrors = [];
+    document.addEventListener('error', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'SCRIPT') window.__omniScriptErrors.push('Не загрузился скрипт: ' + (t.src || '').split('/').pop() + '. Проверьте, что все файлы из архива на месте.');
+    }, true);
+  </script>
+</head>
+<body>
+  <noscript>
+    <div style="max-width:520px;margin:12vh auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.5">
+      <h1>Омни</h1>
+      <p>Для работы программы нужен JavaScript. Включите его в настройках браузера и обновите страницу.</p>
+    </div>
+  </noscript>
+
+  <div id="boot-error" class="boot-error" hidden></div>
+
+  <div id="app" class="app">
+    <div id="backdrop" class="backdrop" hidden></div>
+    <aside id="sidebar" class="sidebar" aria-label="Боковая панель"></aside>
+    <div class="main">
+      <header id="topbar" class="topbar"></header>
+      <nav id="dock" class="dock" aria-label="Разделы"></nav>
+      <section id="view" class="view" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <div id="layer" class="layer"></div>
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="js/00-core.js"></script>
+  <script src="js/10-db.js"></script>
+  <script src="js/20-format.js"></script>
+  <script src="js/25-zip.js"></script>
+  <script src="js/30-api.js"></script>
+  <script src="js/40-runtime.js"></script>
+  <script src="js/45-bridge.js"></script>
+  <script src="js/50-projects.js"></script>
+  <script src="js/55-tools.js"></script>
+  <script src="js/60-agents.js"></script>
+  <script src="js/70-chat.js"></script>
+  <script src="js/80-views.js"></script>
+  <script src="js/85-project-ui.js"></script>
+  <script src="js/87-settings.js"></script>
+  <script src="js/90-tour.js"></script>
+  <script src="js/99-app.js"></script>
+</body>
+</html>
